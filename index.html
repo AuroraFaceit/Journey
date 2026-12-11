@@ -932,7 +932,7 @@ window.addEventListener('load',()=>{setTimeout(()=>document.body.classList.add('
 setTimeout(()=>{if(!mapReady)initMap()},300);
 /* 静态图片缓存：二次访问秒开；不缓存 HTML/JS，避免内容更新被旧缓存挡住 */
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
+  setTimeout(()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}},800);
 }
 </script>
 </body>
