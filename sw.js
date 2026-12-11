@@ -1,10 +1,10 @@
 /* Journey 静态图片缓存
    只缓存无版本参数的图片，不缓存 HTML/JS，保证站点更新立刻可见。 */
-const CACHE='journey-img-v2';
+const CACHE='journey-img-v3';
 const IMG=/\.(jpe?g|png|webp|gif|svg)$/i;
-self.addEventListener('install',e=>{e.waitUntil(self.skipWaiting())});
-self.addEventListener('activate',e=>{
-  e.waitUntil(self.clients.claim());
+self.addEventListener('install',()=>{self.skipWaiting()});
+self.addEventListener('activate',()=>{
+  self.clients.claim().catch(()=>{});
   caches.keys().then(ks=>ks.filter(k=>k!==CACHE).forEach(k=>caches.delete(k))).catch(()=>{});
 });
 async function trimCache(cache){
