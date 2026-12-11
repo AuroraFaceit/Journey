@@ -551,7 +551,7 @@ function render(){renderNav();switchView();
 }
 function renderMapPanel(){
   const s=stats(),cover=Math.round(s.provinces/34*100),ts=timeline();
-  const recent=['昭通','厦门','玉溪'].map(n=>state.cities.find(c=>c.name===n)).filter(Boolean).map(c=>({city:c,visit:(c.visitRecords||[])[0]||{note:c.tagline}}));
+  const recent=['昭通','重庆','玉溪'].map(n=>state.cities.find(c=>c.name===n)).filter(Boolean).map(c=>({city:c,visit:(c.visitRecords||[])[0]||{note:c.tagline}}));
   $('#memoryPanel').innerHTML=`<div class="panel-title"><div><small>JOURNEY OVERVIEW</small><h3>旅途印记</h3></div><button>•••</button></div>
     <div class="metric-main"><strong>${s.cities}</strong><div><b>座城市</b><span>足迹遍布 ${s.provinces} 个省份</span></div></div>
     <div class="coverage"><div><span>中国省份覆盖率</span><b>${cover}%</b></div><i><em style="width:${cover}%"></em></i></div>
