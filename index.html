@@ -32,6 +32,8 @@ nav{display:grid;gap:5px}
 nav button{height:43px;border:0;background:transparent;border-radius:12px;text-align:left;padding:0 13px;font-size:12px;color:#8297b5;transition:.3s}
 .navicon{display:inline-block;width:29px;font-size:17px;color:#9fb4d2}
 nav button.on{color:#fff;background:linear-gradient(90deg,#4f8cff31,transparent);box-shadow:inset 2px 0 #72a8ff}
+nav button.world-nav{color:#cfe0ff}
+nav button.world-nav .navicon{color:#8fc4ff}
 .sidebar-foot{margin-top:auto}
 .sidebar-foot p{font:12px/2 'Noto Serif SC';color:#7289a8;padding:0 12px 18px;border-bottom:1px solid #ffffff12;margin:0}
 .content{position:absolute;z-index:2;inset:0 0 0 230px;padding:26px 30px}
@@ -427,7 +429,7 @@ body.ready .hero-copy{opacity:1;transform:none}
     <header><div><small>MY PRIVATE ATLAS</small><h1 id="pageTitle">走过的地方，都在发光</h1></div><div><button class="search-pill" id="searchBtn"><span>⌕</span> 搜索城市 <i>→</i></button><div class="m-profile" id="mProfile"><div class="avatar" id="mAvatar"></div><b id="mName"></b></div></div></header>
     <div class="view on" id="view-map">
       <div class="map-wrap"><div id="map"></div><div class="map-tint"></div><div class="map-fallback" id="mapFallback">地图加载失败<br><small>请检查网络后刷新页面，仍可使用其他页面管理足迹</small></div><div class="map-key"><span><i></i>已点亮</span><span><i class="wish"></i>待前往</span></div></div>
-      <div class="hero-copy"><p>JOURNEY · 世界如此辽阔</p><h2>现在见山海，<br><em>看世界 也找自己</em></h2><span>每一个城市，都是一段回忆。</span><button class="hero-add" id="heroAdd">＋ 添加城市</button></div>
+      <div class="hero-copy"><p>JOURNEY · 世界如此辽阔</p><h2>现在见山海，<br><em>看世界 也找自己</em></h2></div>
       <aside class="memory-panel glass" id="memoryPanel"></aside>
       <div class="timeline-strip glass" id="timelineStrip"></div>
     </div>
@@ -639,9 +641,17 @@ const navItems=[['地图','⌖'],['城市','◇'],['统计','⌁']];
 const titles={'地图':'走过的地方，都在发光','城市':'城市记忆','统计':'人生足迹数据'};
 const viewId={'地图':'map','城市':'cities','统计':'stats'};
 
+function navList(){
+  const items=navItems.map(([n,icon])=>({n,icon}));
+  if(isMobile()){
+    const i=items.findIndex(x=>x.n==='统计');
+    items.splice(i<0?items.length:i+1,0,{n:'去我的世界',icon:'✦',world:true});
+  }else items.push({n:'去我的世界',icon:'✦',world:true});
+  return items;
+}
 function renderNav(){
-  $('#nav').innerHTML=navItems.map(([n,icon])=>`<button data-nav="${n}" class="${current===n?'on':''}"><span class="navicon">${icon}</span>${n}</button>`).join('');
-  $$('#nav button').forEach(b=>b.onclick=()=>setNav(b.dataset.nav));
+  $('#nav').innerHTML=navList().map(({n,icon,world})=>`<button data-nav="${world?'__world':n}" class="${current===n?'on':''}${world?' world-nav':''}"><span class="navicon">${icon}</span>${n}</button>`).join('');
+  $$('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='__world')openWorldGate();else setNav(b.dataset.nav)});
   const pname=state.profile.name||'旅行者', pimg=state.profile.avatar?`url(${state.profile.avatar})`:'';
   $('#sideName').textContent=pname;
   $('#sideAvatar').textContent='';
@@ -799,6 +809,15 @@ function updateMap(){
 /* ---------- 弹层与编辑 ---------- */
 function closeOverlay(){$('#overlay').innerHTML=''}
 function modal(html){$('#overlay').innerHTML=`<div class="modal-bg" id="modalBg"><div class="modal glass">${html}</div></div>`;$('#modalBg').onclick=e=>{if(e.target.id==='modalBg')closeOverlay()};$$('#overlay .close').forEach(b=>b.onclick=closeOverlay)}
+function openWorldGate(){
+  modal(`<button class="close">×</button><small>SECRET ENTRANCE</small><h2>去我的世界</h2><label class="stack"><span>请输入你的幸运数字</span><input id="luckyInput" placeholder="四位数" inputmode="numeric" maxlength="4" autocomplete="off"></label><div class="search-error" id="luckyErr"></div><button class="confirm" id="luckyConfirm">启程 <span>→</span></button>`);
+  const input=$('#luckyInput');
+  const submit=()=>{
+    if(input.value.trim()==='3028'){window.location.href='https://aurorafaceit.github.io/yuan3028';return}
+    input.value='';input.focus();alert('看看你微信号喽');
+  };
+  input.focus();input.onkeydown=e=>{if(e.key==='Enter')submit()};$('#luckyConfirm').onclick=submit;
+}
 function openSearch(){modal(`<button class="close">×</button><small>LIGHT UP A NEW MEMORY</small><h2>点亮一座新城市</h2><p>这一次，故事发生在哪里？</p><label><span>⌕</span><input id="citySearch" placeholder="输入城市名称，例如：大理" autofocus></label><div class="search-error" id="searchErr"></div><button class="confirm" id="confirmCity">收藏这段旅程 <span>→</span></button>`);
   const input=$('#citySearch');input.focus();input.oninput=()=>$('#searchErr').textContent='';input.onkeydown=e=>{if(e.key==='Enter')addCity()};$('#confirmCity').onclick=addCity;
 }
@@ -952,7 +971,7 @@ function lbIsOpen(){return !!$('#lightbox')?.classList.contains('on')}
 
 /* ---------- 启动 ---------- */
 $('#searchBtn').onclick=openSearch;
-$('#heroAdd').onclick=openSearch;
+if($('#heroAdd'))$('#heroAdd').onclick=openSearch;
 $('#profileBtn').onclick=openProfile;
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(lbIsOpen())closeLightbox();else if(reelActive)stopReel();else closeOverlay()}
