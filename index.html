@@ -32,8 +32,36 @@ nav{display:grid;gap:5px}
 nav button{height:43px;border:0;background:transparent;border-radius:12px;text-align:left;padding:0 13px;font-size:12px;color:#8297b5;transition:.3s}
 .navicon{display:inline-block;width:29px;font-size:17px;color:#9fb4d2}
 nav button.on{color:#fff;background:linear-gradient(90deg,#4f8cff31,transparent);box-shadow:inset 2px 0 #72a8ff}
-nav button.world-nav{color:#cfe0ff}
-nav button.world-nav .navicon{color:#8fc4ff}
+/* 去我的世界 · 朝左镜头徽章 */
+nav button.world-nav{padding:0;background:transparent;box-shadow:none;overflow:visible}
+.wl-lens{position:relative;display:flex;align-items:center;gap:9px;width:100%;height:42px;padding:0 12px 0 8px;border-radius:14px;
+  background:linear-gradient(135deg,#2b5aa0 0%,#163766 55%,#0d2344 100%);
+  border:1px solid rgba(150,200,255,.55);box-shadow:inset 0 1px rgba(255,255,255,.16),0 0 18px rgba(79,140,255,.35),0 8px 20px rgba(0,0,0,.45);
+  overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s;animation:wlFloat 3.2s ease-in-out infinite}
+.wl-lens b{position:relative;z-index:2;font-size:12px;letter-spacing:1px;font-weight:600;color:#eaf4ff;white-space:nowrap;text-shadow:0 0 8px rgba(120,180,255,.85)}
+.wl-glass{position:relative;flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:2px solid #9cc7ff;
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95) 0 7%,rgba(160,210,255,.35) 12%,transparent 30%),
+             radial-gradient(circle,#0a1c3a 0 22%,#3a6fb8 23% 40%,#0e2a52 41% 58%,#6aa4f0 59% 66%,#0b1e3c 67%);
+  box-shadow:0 0 10px rgba(110,170,255,.65),inset 0 0 8px rgba(0,0,0,.7)}
+.wl-glass::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(190,220,255,.6);animation:wlSpin 6s linear infinite}
+.wl-glass::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#eaf5ff;box-shadow:0 0 9px #bfe0ff}
+.wl-lens::before{content:"";position:absolute;left:0;top:50%;width:15px;height:26px;transform:translateY(-50%);
+  background:linear-gradient(90deg,rgba(150,205,255,.85),rgba(150,205,255,0));clip-path:polygon(100% 0,100% 100%,0 50%);
+  filter:blur(.6px);animation:wlBeam 2.2s ease-in-out infinite}
+.wl-lens::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  transform:skewX(-20deg);animation:wlShine 3.4s ease-in-out infinite;pointer-events:none}
+nav button.world-nav:hover .wl-lens{border-color:#d6e9ff;transform:scale(1.03);box-shadow:inset 0 1px rgba(255,255,255,.3),0 0 26px rgba(110,175,255,.7),0 8px 20px rgba(0,0,0,.45)}
+@keyframes wlSpin{to{transform:rotate(360deg)}}
+@keyframes wlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes wlBeam{0%,100%{opacity:.5;transform:translateY(-50%) scaleX(.8)}50%{opacity:1;transform:translateY(-50%) scaleX(1.15)}}
+@keyframes wlShine{0%,55%{left:-60%}85%,100%{left:130%}}
+@media(max-width:780px){
+  .world-nav{display:flex;align-items:center;justify-content:center;padding:0 2px!important}
+  .wl-lens{width:auto;max-width:100%;height:44px;padding:0 6px 0 4px;gap:4px;border-radius:12px;justify-content:center}
+  .wl-glass{flex-basis:24px;width:24px;height:24px;border-width:1.5px}
+  .wl-lens b{font-size:9px;letter-spacing:0}
+  .wl-lens::before{width:10px;height:20px}
+}
 .sidebar-foot{margin-top:auto}
 .sidebar-foot p{font:12px/2 'Noto Serif SC';color:#7289a8;padding:0 12px 18px;border-bottom:1px solid #ffffff12;margin:0}
 .content{position:absolute;z-index:2;inset:0 0 0 230px;padding:26px 30px}
@@ -650,7 +678,9 @@ function navList(){
   return items;
 }
 function renderNav(){
-  $('#nav').innerHTML=navList().map(({n,icon,world})=>`<button data-nav="${world?'__world':n}" class="${current===n?'on':''}${world?' world-nav':''}"><span class="navicon">${icon}</span>${n}</button>`).join('');
+  $('#nav').innerHTML=navList().map(({n,icon,world})=>world
+    ? `<button data-nav="__world" class="world-nav" title="去我的世界"><span class="wl-lens"><i class="wl-glass"></i><b>去我的世界</b></span></button>`
+    : `<button data-nav="${n}" class="${current===n?'on':''}"><span class="navicon">${icon}</span>${n}</button>`).join('');
   $$('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='__world')openWorldGate();else setNav(b.dataset.nav)});
   const pname=state.profile.name||'旅行者', pimg=state.profile.avatar?`url(${state.profile.avatar})`:'';
   $('#sideName').textContent=pname;
